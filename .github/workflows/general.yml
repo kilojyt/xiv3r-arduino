@@ -24,9 +24,9 @@ jobs:
       - name: Install NimBLE library
         run: arduino-cli lib install "NimBLE-Arduino"
 
-      - name: Compile sketch
+            - name: Compile sketch
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32c3 xiv3r-arduino.ino
+          arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir ./output sketch.ino
 
       - name: Find and upload binary
         run: |
