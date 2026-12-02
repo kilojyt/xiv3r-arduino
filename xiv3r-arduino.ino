@@ -1,6 +1,5 @@
 #include <NimBLEDevice.h>
 
-// Модели Apple из ble_spam.cpp
 const uint8_t APPLE_MODELS[][2] = {
   {0x02,0xe6},{0x0a,0x20},{0x0e,0x20},{0x0a,0x07},{0x0c,0x0e},{0x07,0x2f},
   {0x05,0x0a},{0x06,0x0d},{0x06,0x09},{0x05,0x09},{0x05,0x06},{0x03,0x02},
@@ -11,7 +10,11 @@ void advertiseApple() {
   uint8_t addr[6];
   esp_fill_random(addr, 6);
   addr[5] |= 0xC0; // static random address
-  NimBLEDevice::setOwnAddr(addr);
+  
+  // В NimBLE 1.x для установки адреса используется объект NimBLEAddress
+  // или метод setOwnAddr с массивом uint8_t*. Если массив не работает, 
+  // попробуйте вариант с NimBLEAddress.
+  NimBLEDevice::setOwnAddr(addr); 
   NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
 
   // 2. Собрать пакет Apple
@@ -28,7 +31,9 @@ void advertiseApple() {
   p[i++] = model[0]; p[i++] = model[1];
   p[i++] = 0x55;            // status
   while (i < 31) p[i++] = random(256);
-  data.addData((char*)p, 31);   // под NimBLE 1.4.3
+  
+  // В NimBLE 1.x addData принимает char*, поэтому приводим тип
+  data.addData((char*)p, 31);
 
   // 3. Отправить
   NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
