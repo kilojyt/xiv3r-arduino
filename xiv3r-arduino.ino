@@ -39,7 +39,6 @@ void advertiseApple() {
   esp_fill_random(addr, 6);
   addr[5] |= 0xC0;
 
-  // Сначала тип адреса, затем сам адрес через NimBLEAddress
   NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
   NimBLEDevice::setOwnAddr(NimBLEAddress(addr, 1));
 
@@ -54,7 +53,7 @@ void advertiseApple() {
   p[i++] = model[0]; p[i++] = model[1];
   p[i++] = 0x55;
   while (i < 31) p[i++] = random(256);
-  data.addData((char*)p, 31);
+  data.addData(p, 31);   // ← убрано (char*)
 
   NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
   pAdv->stop();
@@ -76,7 +75,7 @@ void advertiseSamsung() {
 
   if (len > 0) {
     NimBLEAdvertisementData data;
-    data.addData((char*)adv, len);
+    data.addData(adv, len);   // ← убрано (char*)
     NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
     pAdv->stop();
     pAdv->setAdvertisementData(data);
