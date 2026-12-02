@@ -38,9 +38,10 @@ void advertiseApple() {
   uint8_t addr[6];
   esp_fill_random(addr, 6);
   addr[5] |= 0xC0;
-  NimBLEAddress bleAddr(addr, 1);          // ← ИСПРАВЛЕНО
-  NimBLEDevice::setOwnAddr(bleAddr);       // ← ИСПРАВЛЕНО
+
+  // Сначала тип адреса, затем сам адрес через NimBLEAddress
   NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
+  NimBLEDevice::setOwnAddr(NimBLEAddress(addr, 1));
 
   NimBLEAdvertisementData data;
   const uint8_t* model = APPLE_MODELS[random(sizeof(APPLE_MODELS) / 2)];
@@ -65,9 +66,9 @@ void advertiseSamsung() {
   uint8_t addr[6];
   esp_fill_random(addr, 6);
   addr[5] |= 0xC0;
-  NimBLEAddress bleAddr(addr, 1);          // ← ИСПРАВЛЕНО
-  NimBLEDevice::setOwnAddr(bleAddr);       // ← ИСПРАВЛЕНО
+
   NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
+  NimBLEDevice::setOwnAddr(NimBLEAddress(addr, 1));
 
   uint8_t adv[31];
   uint8_t watch_id = watch_ids[random(sizeof(watch_ids))];
