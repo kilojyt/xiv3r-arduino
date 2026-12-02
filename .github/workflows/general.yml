@@ -23,7 +23,7 @@ jobs:
 
       - name: Install NimBLE library
         run: |
-          arduino-cli lib install "NimBLE-Arduino@1.4.2"
+          arduino-cli lib install "NimBLE-Arduino@2.1.0
 
       - name: Compile sketch
         run: |
