@@ -26,7 +26,7 @@ jobs:
 
       - name: Compile sketch
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32c3 sketch.ino
+          arduino-cli compile --fqbn esp32:esp32:esp32c3 xiv3r-arduino.ino
 
       - name: Find and upload binary
         run: |
