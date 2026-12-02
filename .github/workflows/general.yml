@@ -1,45 +1,36 @@
-#include <NimBLEDevice.h>
+name: Build ESP32-C3 Firmware
 
-const uint8_t APPLE_MODELS[][2] = {
-  {0x02,0xe6},{0x0a,0x20},{0x0e,0x20},{0x0a,0x07},{0x0c,0x0e},{0x07,0x2f},
-  {0x05,0x0a},{0x06,0x0d},{0x06,0x09},{0x05,0x09},{0x05,0x06},{0x03,0x02},
-};
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
-void advertiseApple() {
-  uint8_t addr[6];
-  esp_fill_random(addr, 6);
-  addr[5] |= 0xC0;
-  NimBLEDevice::setOwnAddr(addr);          // под ядро 2.0.17 + NimBLE 1.4.3
-  NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-  NimBLEAdvertisementData data;
-  const uint8_t* model = APPLE_MODELS[random(sizeof(APPLE_MODELS) / 2)];
-  uint8_t p[31];
-  int i = 0;
-  p[i++] = 0x1e;
-  p[i++] = 0xff;
-  p[i++] = 0x4c; p[i++] = 0x00;
-  p[i++] = 0x07;
-  p[i++] = 0x19;
-  p[i++] = 0x07;
-  p[i++] = model[0]; p[i++] = model[1];
-  p[i++] = 0x55;
-  while (i < 31) p[i++] = random(256);
-  data.addData((char*)p, 31);
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+          echo "$PWD/bin" >> $GITHUB_PATH
 
-  NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
-  pAdv->stop();
-  pAdv->setAdvertisementData(data);
-  pAdv->start();
-}
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+          arduino-cli core install esp32:esp32@2.0.17
 
-void setup() {
-  Serial.begin(115200);
-  NimBLEDevice::init("");
-  Serial.println("BLE spam started");
-}
+      - name: Install NimBLE library
+        run: |
+          arduino-cli lib install "NimBLE-Arduino@1.4.3"
 
-void loop() {
-  advertiseApple();
-  delay(40);
-}
+      - name: Compile sketch
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir ./output xiv3r-arduino.ino
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: output/
