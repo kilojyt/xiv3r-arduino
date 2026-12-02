@@ -19,7 +19,7 @@ jobs:
       - name: Install ESP32 core
         run: |
           arduino-cli core update-index --additional-urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
-          arduino-cli core install esp32:esp32@3.3.8
+          arduino-cli core install esp32:esp32@3.2.1
 
       - name: Install NimBLE library
         run: |
