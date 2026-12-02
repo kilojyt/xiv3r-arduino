@@ -1,0 +1,12 @@
+{
+  "name": "BLE Spam",
+  "version": "1.0.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        { "path": "xiv3r-arduino.ino.bin", "offset": 65536 }
+      ]
+    }
+  ]
+}
