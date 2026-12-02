@@ -53,7 +53,7 @@ void advertiseApple() {
   p[i++] = model[0]; p[i++] = model[1];
   p[i++] = 0x55;
   while (i < 31) p[i++] = random(256);
-  data.addData(p, 31);   // ← убрано (char*)
+  data.addData(p, 31);
 
   NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
   pAdv->stop();
@@ -75,7 +75,7 @@ void advertiseSamsung() {
 
   if (len > 0) {
     NimBLEAdvertisementData data;
-    data.addData(adv, len);   // ← убрано (char*)
+    data.addData(adv, len);
     NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
     pAdv->stop();
     pAdv->setAdvertisementData(data);
