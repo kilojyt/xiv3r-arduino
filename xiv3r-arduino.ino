@@ -1,17 +1,13 @@
-#include <NimBLEDevice.h>
-
-const uint8_t APPLE_MODELS[][2] = {
-  {0x02,0xe6},{0x0a,0x20},{0x0e,0x20},{0x0a,0x07},{0x0c,0x0e},{0x07,0x2f},
-  {0x05,0x0a},{0x06,0x0d},{0x06,0x09},{0x05,0x09},{0x05,0x06},{0x03,0x02},
-};
-
 void advertiseApple() {
+  // 1. Случайный MAC
   uint8_t addr[6];
   esp_fill_random(addr, 6);
   addr[5] |= 0xC0;
-  NimBLEDevice::setOwnAddr(addr);
+  NimBLEAddress bleAddr(addr, BLE_ADDR_TYPE_RANDOM);
+  NimBLEDevice::setOwnAddr(bleAddr);
   NimBLEDevice::setOwnAddrType(BLE_OWN_ADDR_RANDOM);
 
+  // 2. Собрать пакет Apple
   NimBLEAdvertisementData data;
   const uint8_t* model = APPLE_MODELS[random(sizeof(APPLE_MODELS) / 2)];
   uint8_t p[31];
@@ -25,21 +21,11 @@ void advertiseApple() {
   p[i++] = model[0]; p[i++] = model[1];
   p[i++] = 0x55;
   while (i < 31) p[i++] = random(256);
-  data.addData((const uint8_t*)p, 31);
+  data.addData((char*)p, 31);   // ← ИСПРАВЛЕНО под NimBLE 1.4.3
 
+  // 3. Отправить
   NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
   pAdv->stop();
   pAdv->setAdvertisementData(data);
   pAdv->start();
-}
-
-void setup() {
-  Serial.begin(115200);
-  NimBLEDevice::init("");
-  Serial.println("BLE spam started");
-}
-
-void loop() {
-  advertiseApple();
-  delay(40);
 }
