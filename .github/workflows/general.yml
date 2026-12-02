@@ -22,29 +22,15 @@ jobs:
           arduino-cli core install esp32:esp32@3.3.8
 
       - name: Install NimBLE library
-        run: arduino-cli lib install "NimBLE-Arduino"
-
-            - name: Compile sketch
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir ./output sketch.ino
+          arduino-cli lib install "NimBLE-Arduino@1.4.3"
 
-      - name: Find and upload binary
+      - name: Compile sketch
         run: |
-          mkdir -p output
-          find . -name "*.ino.bin" -exec cp {} output/firmware.bin \;
-          
+          arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir ./output xiv3r-arduino.ino
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: firmware
-          path: output/firmware.bin
-      - name: Find and upload binary
-        run: |
-          mkdir -p output
-          find . -name "*.ino.bin" -exec cp {} output/firmware.bin \;
-          
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: firmware
-          path: output/firmware.bin
+          path: output/
