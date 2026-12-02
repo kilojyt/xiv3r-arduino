@@ -38,3 +38,13 @@ jobs:
         with:
           name: firmware
           path: output/firmware.bin
+      - name: Find and upload binary
+        run: |
+          mkdir -p output
+          find . -name "*.ino.bin" -exec cp {} output/firmware.bin \;
+          
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: output/firmware.bin
